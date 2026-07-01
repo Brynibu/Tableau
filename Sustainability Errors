@@ -1,0 +1,389 @@
+#EPD Errors
+IF
+
+(ISNULL([environmental_product_declaration])=FALSE
+AND
+CONTAINS([sustainability_certifications], 'Environmental Product Declaration’)=TRUE)
+
+OR 
+
+(ISNULL([environmental_product_declaration])=TRUE
+AND
+CONTAINS([sustainability_certifications], 'Environmental Product Declaration’)=FALSE)
+
+AND
+
+ISNULL([gwp_functional_unit])
+
+AND
+((
+(DATEDIFF('day', DATE([epd_expiration_date]),TODAY())) > 0) 
+OR ISNULL([epd_expiration_date]))
+
+THEN 'EPD Misaligned, Missing GWP unit, Expired/Missing Date'
+
+ELSEIF
+
+(ISNULL([environmental_product_declaration])=FALSE
+AND
+CONTAINS([sustainability_certifications], 'Environmental Product Declaration’)=TRUE)
+
+OR 
+
+(ISNULL([environmental_product_declaration])=TRUE
+AND
+CONTAINS([sustainability_certifications], 'Environmental Product Declaration’)=FALSE)
+
+AND
+
+ISNULL([gwp_functional_unit])=FALSE
+
+AND
+
+(((DATEDIFF('day', DATE([epd_expiration_date]),TODAY())) > 0) OR ISNULL([epd_expiration_date]))
+
+THEN 'EPD Misaligned, Expired/Missing Date'
+
+
+ELSEIF
+
+(ISNULL([environmental_product_declaration])=FALSE
+AND
+CONTAINS([sustainability_certifications], 'Environmental Product Declaration’)=TRUE)
+
+OR 
+
+(ISNULL([environmental_product_declaration])=TRUE
+AND
+CONTAINS([sustainability_certifications], 'Environmental Product Declaration’)=FALSE)
+
+AND
+
+ISNULL([gwp_functional_unit])
+
+AND
+
+(((DATEDIFF('day', DATE([epd_expiration_date]),TODAY())) > 0)=FALSE AND ISNULL([epd_expiration_date])=FALSE)
+
+THEN 'EPD Misaligned, Missing GWP Unit'
+
+ELSEIF
+
+(ISNULL([environmental_product_declaration])=FALSE
+AND
+CONTAINS([sustainability_certifications], 'Environmental Product Declaration’)=TRUE)
+
+OR 
+
+(ISNULL([environmental_product_declaration])=TRUE
+AND
+CONTAINS([sustainability_certifications], 'Environmental Product Declaration’)=FALSE)
+AND
+ISNULL([gwp_functional_unit])=FALSE
+AND
+(((DATEDIFF('day', DATE([epd_expiration_date]),TODAY())) > 0)=FALSE AND (ISNULL([epd_expiration_date])=FALSE))
+THEN 'EPD Misaligned'
+
+ELSEIF 
+(ISNULL([environmental_product_declaration])=FALSE
+OR 
+CONTAINS([sustainability_certifications], 'Environmental Product Declaration’))
+AND
+ISNULL([gwp_functional_unit])=FALSE
+AND
+(((DATEDIFF('day', DATE([epd_expiration_date]),TODAY())) > 0) OR ISNULL([epd_expiration_date]))
+THEN 'EPD Expired/Missing'
+
+ELSEIF 
+(ISNULL([environmental_product_declaration])=FALSE
+OR 
+CONTAINS([sustainability_certifications], 'Environmental Product Declaration’))
+AND
+ISNULL([gwp_functional_unit])=TRUE
+AND
+((DATEDIFF('day', DATE([epd_expiration_date]),TODAY())) > 0)=TRUE
+THEN 'Missing GWP Unit'
+
+END
+
+#DECLARELABEL TF
+
+IF
+(
+CONTAINS([sustainability_certifications],'Declare Product Label')
+OR
+CONTAINS([ingredient_disclosure],'Declare Product Label')
+OR
+CONTAINS([material_health_certifications],'Declare Label')
+OR
+CONTAINS([multi_attribute_certification],'Living Product Challenge')
+)
+THEN 'T'
+ELSE 'F'
+END
+
+#DECLARE LABEL ERRORS
+IF
+([DeclareLabel_TF]='T'
+AND
+(
+([75percent_of_ingredients_disclosed]<>'Yes') OR (CONTAINS([disclosure_level],'100 ppm')=FALSE)
+))
+OR
+([Ingredient_Attributes_Null]='F'
+AND
+(
+(ISNULL([75percent_of_ingredients_disclosed])) OR (ISNULL([disclosure_level]))
+))
+THEN 'Error -  % and/or Disclosure Level'
+
+ELSEIF
+[DeclareLabel_TF]='T'
+AND
+CONTAINS([multi_attribute_certification],'Living Product Challenge')=TRUE
+AND
+(
+CONTAINS([sustainability_certifications],'Declare Product Label')=FALSE
+OR
+CONTAINS([ingredient_disclosure],'Declare Product Label')=FALSE
+OR
+CONTAINS([material_health_certifications],'Declare Label')=FALSE
+)
+THEN 'Error - LPC Misalignment SC/ID/MH'
+
+ELSEIF
+[DeclareLabel_TF]='T'
+AND
+(
+CONTAINS([sustainability_certifications],'Declare Product Label')=FALSE
+OR
+CONTAINS([ingredient_disclosure],'Declare Product Label')=FALSE
+OR
+CONTAINS([material_health_certifications],'Declare Label')=FALSE
+)
+THEN 'Error - Declare Misalignment SC/ID/MH'
+
+ELSEIF
+[DeclareLabel_TF]='T'
+AND
+(ISNULL([disclosure_certification_expiration_date])
+OR
+(DATEDIFF('day', DATE([disclosure_certification_expiration_date]),TODAY())) > 0)
+THEN 'Declare Expirations Missing/Expired'
+
+
+END
+
+#VOC CERTIFICATION CHECK
+IF
+CONTAINS([sustainability_certifications],'AgBB')
+OR
+CONTAINS([sustainability_certifications],'ANSI/BIFMA e3 ')
+OR
+CONTAINS([sustainability_certifications],'ANSI/BIFMA M7.1')
+OR
+CONTAINS([sustainability_certifications],'ANSI/BIFMA X7.1')
+OR
+CONTAINS([sustainability_certifications],'BIFMA Level Certified')
+OR
+CONTAINS([sustainability_certifications],'Blue Angel Certified')
+OR
+CONTAINS([sustainability_certifications],'CDPH Standard Method v1.2-2017')
+OR
+CONTAINS([sustainability_certifications],'ClearChem Certificate of Product Conformity')
+OR
+CONTAINS([sustainability_certifications],'CRI Green Label Plus')
+OR
+CONTAINS([sustainability_certifications],'EN 16516')
+OR
+CONTAINS([sustainability_certifications],'Eurofins Indoor Air')
+OR
+CONTAINS([sustainability_certifications],'Green Seal')
+OR
+CONTAINS([sustainability_certifications],'Intertek Clean Air')
+OR
+CONTAINS([sustainability_certifications],'Living Product Challenge (LPC)')
+OR
+CONTAINS([sustainability_certifications],'MAS Certified Green')
+OR
+CONTAINS([sustainability_certifications],'NSF/ANSI 140 Certified Carpet')
+OR
+CONTAINS([sustainability_certifications],'NSF/ANSI 332')
+OR
+CONTAINS([sustainability_certifications],'Floorscore')
+OR
+CONTAINS([sustainability_certifications],'SCS Indoor Advantage')
+OR
+CONTAINS([sustainability_certifications],'UL GREENGUARD')
+OR
+CONTAINS([sustainability_certifications],'VOC Green Program (Benchmark International)')
+OR
+[Cradle to Cradle TF]='T'
+OR
+ISNULL([voc_emissions_testing_certificate])=FALSE
+THEN 'True'
+ELSE 'False'
+END
+VOC ERRORS
+IF
+[VOC Certification Check TF]='True'
+AND
+ISNULL([voc_emissions_testing_methodology])=TRUE
+AND 
+ISNULL([voc_emissions_testing_certificate_expiration_date])=FALSE
+AND
+((DATEDIFF('day', DATE([voc_emissions_testing_certificate_expiration_date]),TODAY())) > 0)=FALSE
+THEN 'VOC Test Method Missing'
+
+ELSEIF
+[VOC Certification Check TF]='True'
+AND
+ISNULL([voc_emissions_testing_methodology])=FALSE
+AND 
+(ISNULL([voc_emissions_testing_certificate_expiration_date])=TRUE
+OR
+((DATEDIFF('day', DATE([voc_emissions_testing_certificate_expiration_date]),TODAY())) > 0)=TRUE)
+THEN 
+'VOC Expiration Missing/Expired'
+
+ELSEIF
+[VOC Certification Check TF]='True'
+AND
+ISNULL([voc_emissions_testing_methodology])=TRUE
+AND 
+(ISNULL([voc_emissions_testing_certificate_expiration_date])=TRUE
+OR
+((DATEDIFF('day', DATE([voc_emissions_testing_certificate_expiration_date]),TODAY())) > 0)=TRUE)
+THEN 
+'VOC Test Method Missing and Expiration Missing/Expired'
+
+ELSEIF
+[VOC Certification Check TF]='False'
+AND
+ISNULL([voc_emissions_testing_methodology])=FALSE
+THEN 'VOC Test Method without Certification'
+END
+
+
+#CRADLE TO CRADLE TF
+IF
+(
+CONTAINS([sustainability_certifications],'Cradle-to-Cradle')
+OR
+CONTAINS([sustainability_certifications],'Cradle to Cradle Cert')
+OR
+CONTAINS([sustainability_certifications],'Cradle to Cradle Mat')
+OR
+CONTAINS([sustainability_certifications],'Cradle to Cradle Circ')
+OR
+
+CONTAINS([end_of_life_options],'Cradle to Cradle Circ')
+OR
+
+CONTAINS([ingredient_disclosure],'Cradle to Cradle')
+OR
+CONTAINS([ingredient_disclosure],'Cradle-to-Cradle')
+OR
+
+CONTAINS([material_health_certifications],'Cradle to Cradle')
+OR
+CONTAINS([material_health_certifications],'Cradle-to-Cradle')
+OR 
+
+CONTAINS([multi_attribute_certification],'Cradle to Cradle')
+OR
+CONTAINS([multi_attribute_certification],'Cradle-to-Cradle')
+)
+THEN 'T'
+ELSE 'F'
+END
+#CRADLE TO CRADLE ERRORS
+IF
+([Cradle to Cradle TF]='T')
+AND
+(([75percent_of_ingredients_disclosed]<>'Yes') OR (CONTAINS([disclosure_level],'100 ppm')=FALSE))
+THEN 'C2C Error -  % and/or Disclosure Level'
+ELSEIF
+([Cradle to Cradle TF]='T'
+AND
+(CONTAINS([end_of_life_options],'Cradle to Cradle Circ')=TRUE)
+AND
+((CONTAINS([sustainability_certifications],'Cradle to Cradle Circ')=FALSE)
+OR
+(CONTAINS([ingredient_disclosure],'Cradle to Cradle')
+OR
+CONTAINS([ingredient_disclosure],'Cradle-to-Cradle'))=FALSE
+OR
+(CONTAINS([material_health_certifications],'Cradle to Cradle')
+OR
+CONTAINS([material_health_certifications],'Cradle-to-Cradle'))=FALSE
+OR 
+(CONTAINS([multi_attribute_certification],'Cradle to Cradle')
+OR
+CONTAINS([multi_attribute_certification],'Cradle-to-Cradle'))=FALSE)
+)
+THEN 'C2C Circularity Misalignment SC/ID/MH/MA'
+ELSEIF
+[Cradle to Cradle TF]='T'
+AND
+(
+(CONTAINS([sustainability_certifications],'Cradle-to-Cradle')
+OR
+CONTAINS([sustainability_certifications],'Cradle to Cradle Cert')
+OR
+CONTAINS([sustainability_certifications],'Cradle to Cradle Mat')
+OR
+CONTAINS([sustainability_certifications],'Cradle to Cradle Circ'))=FALSE
+OR
+
+(CONTAINS([ingredient_disclosure],'Cradle to Cradle')
+OR
+CONTAINS([ingredient_disclosure],'Cradle-to-Cradle'))=FALSE
+OR
+
+(CONTAINS([material_health_certifications],'Cradle to Cradle')
+OR
+CONTAINS([material_health_certifications],'Cradle-to-Cradle'))=FALSE
+OR 
+
+(CONTAINS([multi_attribute_certification],'Cradle to Cradle')
+OR
+CONTAINS([multi_attribute_certification],'Cradle-to-Cradle'))=FALSE
+)
+
+THEN 'C2C Misalignment SC/ID/MH/MA'
+
+ELSEIF
+[Cradle to Cradle TF]='T'
+AND
+(ISNULL([multi_attribute_certification_expiration_date]) OR
+(DATEDIFF('day', DATE([multi_attribute_certification_expiration_date]),TODAY())) > 0)
+THEN 'C2C Expiration Missing/Expired'
+
+END
+
+#EXPIRATION DATE ERRORS
+IF
+(DATEDIFF('day', DATE([epd_expiration_date]),TODAY())) > 0
+OR 
+(DATEDIFF('day', DATE([voc_emissions_testing_certificate_expiration_date]),TODAY())) > 0
+OR 
+(DATEDIFF('day', DATE([multi_attribute_certification_expiration_date]),TODAY())) > 0
+OR 
+(DATEDIFF('day', DATE([disclosure_certification_expiration_date]),TODAY())) > 0
+THEN 'Expired Certification(s) - Needs Review'
+
+
+ELSEIF
+(ISNULL([ingredient_disclosure])=FALSE
+AND ISNULL([disclosure_certification_expiration_date])= TRUE)
+OR 
+(ISNULL([environmental_product_declaration])=FALSE
+AND ISNULL([epd_expiration_date])= TRUE)
+OR 
+(ISNULL([multi_attribute_certification])=FALSE
+AND ISNULL([multi_attribute_certification_expiration_date])= TRUE)
+THEN 'Missing Expiration Date - Needs review'
+
+END
+
